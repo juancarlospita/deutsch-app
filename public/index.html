@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Deutsch fürs Lager</title>
+<meta name="theme-color" content="#12B5A5">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deutsch">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+:root{--bg:#F3F6FB;--surface:#FFFFFF;--ink:#1B2540;--mute:#6B7794;--line:#E2E8F2;--brand:#12B5A5;--brand-d:#0B8F82;--blue:#2F7BF5;--sun:#FFB020;--ok:#12A66B;--bad:#E5484D;--sh:0 8px 24px rgba(27,37,64,.08);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1424;--surface:#19223A;--ink:#EEF2FF;--mute:#9AA7C7;--line:#2A3558;--brand:#2DD4BF;--brand-d:#14A394;--sh:0 8px 24px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1424;--surface:#19223A;--ink:#EEF2FF;--mute:#9AA7C7;--line:#2A3558;--brand:#2DD4BF;--brand-d:#14A394;--sh:0 8px 24px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;font-size:17px;line-height:1.45;font-weight:600}
+main{max-width:520px;margin:0 auto;padding:18px 18px 120px}
+.hello span{color:var(--mute);font-size:.9rem;font-weight:700}
+h1{font-size:1.7rem;font-weight:900;margin:0 0 16px}
+h3{font-size:1.1rem;font-weight:900;margin:26px 0 12px}
+.label{background:linear-gradient(135deg,var(--brand),var(--blue));color:#fff;border-radius:28px;padding:22px;margin-bottom:14px;display:flex;gap:14px;align-items:center;justify-content:space-between;box-shadow:var(--sh)}
+.lt{flex:1;min-width:0}
+.label h2{font-size:1.45rem;line-height:1.15;margin:10px 0 6px;font-weight:900}
+.label p{margin:0 0 16px;opacity:.92;font-weight:600}
+.label>.bars,.bars{display:none}
+.label .main{background:#fff;color:var(--brand-d);box-shadow:0 4px 0 rgba(0,0,0,.18);width:auto;padding:12px 26px}
+.tag{display:inline-block;background:rgba(255,255,255,.25);color:#fff;font-weight:800;font-size:.8rem;padding:4px 12px;border-radius:99px}
+.rg{position:relative;width:84px;height:84px;flex:none}
+.rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.rc b{font-size:1.5rem;font-weight:900}.rc small{font-size:.65rem;opacity:.9}
+button{font:inherit;font-weight:800;border:0;background:var(--surface);color:var(--ink);padding:13px 18px;border-radius:16px;cursor:pointer;min-height:50px;box-shadow:0 3px 0 var(--line),var(--sh);transition:transform .08s}
+button:active{transform:translateY(2px)}
+button.main{background:var(--brand);color:#fff;width:100%;box-shadow:0 4px 0 var(--brand-d)}
+button.main[disabled]{opacity:.45}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;gap:10px;margin-top:12px}.row>button{flex:1}
+.card{background:var(--surface);border-radius:28px;padding:34px 20px;text-align:center;margin-bottom:14px;box-shadow:var(--sh)}
+.de{font-size:2rem;font-weight:900;line-height:1.15;overflow-wrap:anywhere}
+.es{font-size:1.15rem;margin-top:12px}
+.hint{display:inline-block;color:var(--mute);margin-top:10px;background:var(--bg);padding:3px 12px;border-radius:99px;font-size:.95rem}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.x{min-height:40px;width:40px;padding:0;border-radius:50%;flex:none;font-size:1rem;box-shadow:none;background:var(--line)}
+.prog{flex:1;height:14px;background:var(--line);border-radius:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--blue));border-radius:8px;transition:width .3s}
+.opt{display:block;width:100%;text-align:left;margin-top:10px;border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 3px 0 #0b7a4f}
+.opt.bad{background:var(--bad);border-color:var(--bad);color:#fff;box-shadow:0 3px 0 #b03338}
+.msg{margin-top:12px;color:var(--mute);min-height:1.4em;text-align:center}
+.path{display:flex;flex-direction:column;gap:12px}
+.step{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:20px;padding:12px 16px;box-shadow:var(--sh);max-width:calc(100% - 56px)}
+.step small{display:block;color:var(--mute);font-weight:600}
+.nd{width:48px;height:48px;border-radius:50%;background:var(--line);color:var(--mute);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.1rem;flex:none}
+.step.done .nd{background:var(--ok);color:#fff}
+.step.cur .nd{background:var(--brand);color:#fff;box-shadow:0 0 0 5px color-mix(in srgb,var(--brand) 30%,transparent)}
+.step.cur,.step.done{cursor:pointer}.step.lock{opacity:.55}
+.stats{display:flex;gap:10px;margin-top:20px}
+.stat{flex:1;background:var(--surface);border-radius:20px;padding:12px 14px;box-shadow:var(--sh)}
+.stat b{display:block;font-size:1.4rem;font-weight:900}.stat small{color:var(--mute)}
+#tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));gap:8px;z-index:5}
+#tabs button{flex:1;box-shadow:none;background:none;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.8rem;position:relative}
+#tabs button.on{color:var(--brand)}
+#tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabs b{position:absolute;top:2px;left:calc(50% + 6px);background:var(--bad);color:#fff;border-radius:99px;font-size:.7rem;padding:0 6px;min-width:18px}
+.link{border:0;background:none}
+.sub{color:var(--mute);margin:-6px 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{min-height:40px;padding:8px 14px;border-radius:99px;font-size:.9rem}
+.inp{width:100%;font:inherit;font-weight:600;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{text-align:left;display:flex;flex-direction:column;gap:2px;padding:14px}
+.tile small{color:var(--mute);font-weight:600}
+#log{display:flex;flex-direction:column;gap:10px;padding-bottom:90px}
+.b{max-width:86%;padding:12px 14px;border-radius:20px;box-shadow:var(--sh)}
+.b.ai{background:var(--surface);align-self:flex-start;border-bottom-left-radius:6px}
+.b.me{background:var(--brand);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.de2{font-weight:800}.tr{color:var(--mute);font-size:.9rem;margin-top:2px}
+.fix{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.45);font-size:.9rem}
+.pl{min-height:32px;width:32px;margin-top:6px;font-size:.75rem}
+.compose{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);z-index:5}
+.compose .inp{flex:1;padding:12px 14px}
+.compose .x{width:48px;height:48px}
+.compose svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top b{font-weight:900}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var LESSONS=[
+{t:"Saludos",items:[
+["Guten Morgen","Buenos días","gu-ten mor-guen"],
+["Guten Tag","Buenas tardes, buen día","gu-ten tak"],
+["Grüezi","Hola (formal, típico de Suiza)","grü-e-tsi"],
+["Ich heiße Juan.","Me llamo Juan.","ij jai-se juan"],
+["Ich komme aus Venezuela.","Vengo de Venezuela.","ij ko-me aus ve-ne-su-e-la"],
+["Freut mich.","Mucho gusto.","froit mij"]]},
+{t:"Almacén",items:[
+["das Lager","el almacén","das la-guer"],
+["die Palette","el palé","di pa-le-te"],
+["das Paket","el paquete","das pa-ket"],
+["der Lieferschein","el albarán","der li-fer-schain"],
+["Wo ist das Lager?","¿Dónde está el almacén?","vo ist das la-guer"],
+["Ich brauche den Lieferschein.","Necesito el albarán.","ij brau-je den li-fer-schain"]]},
+{t:"Trabajo",items:[
+["die Arbeit","el trabajo","di ar-bait"],
+["der Chef, die Chefin","el jefe, la jefa","der schef, di sche-fin"],
+["Ich arbeite im Lager.","Trabajo en el almacén.","ij ar-bai-te im la-guer"],
+["Ich habe Erfahrung in der Logistik.","Tengo experiencia en logística.","ij ha-be er-fa-rung in der lo-guis-tik"],
+["Wann beginnt die Schicht?","¿Cuándo empieza el turno?","van be-guint di schijt"],
+["Ich verstehe nicht.","No entiendo.","ij fer-schte-e nijt"]]},
+{t:"Hablar con calma",items:[
+["Entschuldigung, wie bitte?","Disculpe, ¿cómo dice?","ent-schul-di-gung, vi bi-te"],
+["Können Sie das wiederholen?","¿Puede repetirlo?","kö-nen si das vi-der-ho-len"],
+["Langsamer, bitte.","Más despacio, por favor.","lang-sa-mer, bi-te"],
+["Ich lerne Deutsch.","Estoy aprendiendo alemán.","ij ler-ne doitsch"],
+["Danke schön.","Muchas gracias.","dan-ke schön"],
+["Kein Problem.","Ningún problema.","kain pro-blem"]]},
+{t:"Transporte y aduana",items:[
+["der LKW","el camión","der el-ka-ve"],
+["die Lieferung","la entrega","di li-fe-rung"],
+["die Ware","la mercancía","di va-re"],
+["der Zoll","la aduana","der tsol"],
+["Die Lieferung ist heute da.","La entrega llega hoy.","di li-fe-rung ist hoi-te da"],
+["Die Ware ist beschädigt.","La mercancía está dañada.","di va-re ist be-sche-dijt"]]}
+];
+var DAY=864e5;
+function def(){return{cards:{},done:[],last:"",streak:0,lastDay:""}}
+function load(){try{var s=JSON.parse(localStorage.getItem("dfl")||"null");return s||def()}catch(e){return def()}}
+var S=load();S.extra=S.extra||[];S.extra.forEach(function(l){LESSONS.push(l)});
+function save(){try{localStorage.setItem("dfl",JSON.stringify(S))}catch(e){}}
+function today(){return new Date().toISOString().slice(0,10)}
+function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang="de-DE";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function norm(s){return s.toLowerCase().replace(/ß/g,"ss").replace(/[^a-zäöüss ]/g,"").split(/\s+/).filter(Boolean)}
+function listen(target,cb){
+ var R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R){cb(null);return}
+ var r=new R();r.lang="de-DE";r.maxAlternatives=1;
+ r.onresult=function(e){var h=norm(e.results[0][0].transcript),t=norm(target);var hit=t.filter(function(w){return h.indexOf(w)>-1}).length;cb(hit/t.length,e.results[0][0].transcript)};
+ r.onerror=function(){cb(-1)};
+ try{r.start()}catch(e){cb(-1)}
+}
+var V={view:"home"};
+var app=document.getElementById("app");
+function go(v){V=v;render();window.scrollTo(0,0)}
+function nextLesson(){for(var i=0;i<LESSONS.length;i++){if(S.done.indexOf(i)<0)return i}return -1}
+function dueCards(){var n=Date.now();return Object.keys(S.cards).map(function(k){return S.cards[k]}).filter(function(c){return c.due<=n}).sort(function(a,b){return a.due-b.due})}
+function render(){
+ ({home:home,lesson:lesson,review:review,gen:gen,chat:chat})[V.view]();
+ if(V.view==='lesson'){var pr=app.querySelector('.prog');if(pr){var w=document.createElement('div');w.className='top';pr.parentNode.insertBefore(w,pr);var x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','Salir');x.onclick=function(){go({view:'home'})};w.appendChild(x);w.appendChild(pr)}}
+ var o=document.getElementById('tabs');if(o)o.remove();
+ if(V.view==='lesson'||V.view==='gen'||(V.view==='chat'&&V.stage==='talk'))return;
+ var d=dueCards().length,t=document.createElement('nav');t.id='tabs';
+ t.innerHTML='<button id="t1" class="'+(V.view==='home'?'on':'')+'"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button><button id="t3" class="'+(V.view==='chat'?'on':'')+'"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/></svg>Hablar</button><button id="t2" class="'+(V.view==='review'?'on':'')+'"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="14" rx="3"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Repasar'+(d?'<b>'+d+'</b>':'')+'</button>';
+ document.body.appendChild(t);
+ document.getElementById('t1').onclick=function(){go({view:'home'})};
+ document.getElementById('t3').onclick=function(){go({view:'chat',stage:'pick'})};
+ document.getElementById('t2').onclick=function(){go({view:'review',shown:false})};
+}
+
+var SM={json:async function(prompt){
+ var code=localStorage.getItem("dfl_code");
+ if(!code){code=window.prompt("Código de acceso");if(!code)throw{code:"not_granted"};localStorage.setItem("dfl_code",code)}
+ var r;try{r=await fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json","x-access-code":code},body:JSON.stringify({prompt:prompt})})}catch(e){throw{code:"network"}}
+ if(r.status===401){localStorage.removeItem("dfl_code");throw{code:"not_granted"}}
+ if(r.status===429)throw{code:"rate_limited"};
+ if(!r.ok)throw{code:"error"};
+ var d=await r.json(),t=String(d.text||""),a=t.indexOf("{"),b=t.lastIndexOf("}");
+ return JSON.parse(t.slice(a,b+1));
+}};
+function clean(s){return String(s==null?"":s).replace(/[<>&"`\\]/g,"").replace(/\s+/g," ").trim().slice(0,160)}
+var TOPICS=["Entrevista de trabajo","Chófer y rutas","Seguridad en el almacén","Horas y turnos","Pedir ayuda a un compañero","Números y cantidades"];
+function gen(){
+ var h='<div class="top"><button class="x" id="bk" aria-label="Volver">←</button></div><h1>Crea tu lección</h1><p class="sub">Elige un tema o escribe el tuyo. Claude prepara frases para tu nivel y las añade a tu ruta.</p><div class="chips">';
+ TOPICS.forEach(function(t,i){h+='<button class="chip" data-t="'+i+'">'+t+'</button>'});
+ h+='</div><input id="tp" class="inp" placeholder="Otro tema, por ejemplo: hablar con un cliente"><button class="main" id="mk" style="margin-top:12px">Crear lección</button><div class="msg" id="fb">'+(SM?'':'La IA no está disponible.')+'</div>';
+ app.innerHTML=h;
+ document.getElementById("bk").onclick=function(){go({view:"home"})};
+ Array.prototype.forEach.call(document.querySelectorAll(".chip"),function(b){b.onclick=function(){document.getElementById("tp").value=TOPICS[+b.dataset.t]}});
+ document.getElementById("mk").onclick=function(){make(clean(document.getElementById("tp").value))};
+}
+async function make(topic){
+ var fb=document.getElementById("fb"),mk=document.getElementById("mk");
+ if(!SM){fb.textContent="La IA no está disponible.";return}
+ if(!topic){fb.textContent="Elige o escribe un tema.";return}
+ mk.disabled=true;fb.textContent="Claude está preparando tu lección…";
+ var known=[];LESSONS.forEach(function(l){l.items.forEach(function(i){known.push(i[0])})});
+ var prompt='Eres profesor de alemán para un hispanohablante principiante que quiere trabajar en logística en Suiza. Crea una lección sobre: '+topic+'. Nivel '+(S.done.length<3?'A1 (principiante absoluto)':'A1-A2')+'. Reglas: exactamente 6 frases o palabras útiles y cortas, en alemán estándar con escritura suiza (usa ss en lugar de ß), con artículo en los sustantivos. Para cada una da el alemán, la traducción al español y una pronunciación aproximada para hispanohablantes con guiones. No repitas estas: '+known.slice(-40).join(' | ')+'. Responde SOLO con JSON: {"t":"título corto en español","items":[["alemán","español","pronunciación"]]}';
+ try{
+  var r=await SM.json(prompt,{cache:false});
+  var items=((r&&r.items)||[]).map(function(i){return[clean(i[0]),clean(i[1]),clean(i[2])]}).filter(function(i){return i[0]&&i[1]}).slice(0,8);
+  if(items.length<4)throw new Error("short");
+  var L={t:clean(r.t)||topic,items:items};
+  LESSONS.push(L);S.extra.push(L);save();
+  go({view:"lesson",n:LESSONS.length-1,phase:"learn",i:0,q:0,score:0});
+ }catch(e){mk.disabled=false;fb.textContent=e&&e.code==="not_granted"?"Código de acceso incorrecto. Vuelve a intentarlo.":e&&e.code==="rate_limited"?"Demasiadas peticiones. Espera un momento y vuelve a intentarlo.":"No se pudo crear la lección. Inténtalo otra vez."}
+}
+var SCEN=[
+{t:"Entrevista en un almacén",c:"Eres el jefe de personal de un almacén en Zúrich y entrevistas al alumno para un puesto de Lagermitarbeiter."},
+{t:"Primer día de trabajo",c:"Eres un compañero amable que recibe al alumno, nuevo empleado de un centro logístico en Suiza, y le explica lo básico."},
+{t:"Recibir una entrega",c:"Eres un chófer que entrega mercancía en un almacén suizo. El alumno trabaja en recepción y comprueba el albarán."},
+{t:"Hablar con tu jefe",c:"Eres el jefe del alumno en un almacén suizo. Habláis de turnos, horarios y una duda sobre una tarea."}];
+function chat(){
+ if(V.stage==="talk")return talk();
+ var h='<div class="hello"><span>Con IA</span><h1>Hablar en alemán</h1></div><p class="sub">Elige una situación de trabajo. Escribe o habla en alemán y Claude te responde y te corrige.</p><div class="path">';
+ SCEN.forEach(function(s,i){h+='<div class="step cur" data-i="'+i+'"><div class="nd">'+(i+1)+'</div><div><b>'+s.t+'</b></div></div>'});
+ h+='</div>'+(SM?'':'<div class="msg">La IA no está disponible.</div>');
+ app.innerHTML=h;
+ Array.prototype.forEach.call(document.querySelectorAll(".step"),function(e){e.onclick=function(){if(!SM)return;go({view:"chat",stage:"talk",s:+e.dataset.i,msgs:[],busy:false,err:""})}});
+}
+function paint(){
+ var l=document.getElementById("log");if(!l)return;
+ var h="";
+ V.msgs.forEach(function(m,i){h+=m.r==="ai"?'<div class="b ai"><div class="de2">'+m.de+'</div><div class="tr">'+m.es+'</div><button class="x pl" data-i="'+i+'" aria-label="Escuchar">▶</button></div>':'<div class="b me">'+m.de+(m.fix?'<div class="fix">'+m.fix+'</div>':'')+'</div>'});
+ if(V.busy)h+='<div class="b ai"><div class="tr">Escribiendo…</div></div>';
+ if(V.err)h+='<div class="msg">'+V.err+'</div>';
+ l.innerHTML=h;window.scrollTo(0,document.body.scrollHeight);
+}
+function talk(){
+ app.innerHTML='<div class="top"><button class="x" id="bk" aria-label="Volver">←</button><b>'+SCEN[V.s].t+'</b></div><div id="log"></div><div class="compose"><button class="x" id="mic" aria-label="Hablar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="in" class="inp" placeholder="Escribe o habla en alemán" autocomplete="off"><button class="main" id="sd" style="width:auto;padding:0 18px">Enviar</button></div>';
+ document.getElementById("bk").onclick=function(){go({view:"chat",stage:"pick"})};
+ document.getElementById("log").onclick=function(e){var b=e.target.closest(".pl");if(b)speak(V.msgs[+b.dataset.i].de)};
+ var inp=document.getElementById("in");
+ function send(){var t=clean(inp.value);if(!t||V.busy)return;inp.value="";V.msgs.push({r:"me",de:t});turn()}
+ document.getElementById("sd").onclick=send;
+ inp.onkeydown=function(e){if(e.key==="Enter")send()};
+ document.getElementById("mic").onclick=function(){inp.placeholder="Escuchando…";dictate(function(t){inp.placeholder="Escribe o habla en alemán";if(t){inp.value=clean(t)}else{V.err="No se pudo usar el micrófono. Escribe tu respuesta.";paint()}})};
+ paint();
+ if(!V.msgs.length)turn();
+}
+function dictate(cb){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){cb(null);return}var r=new R();r.lang="de-DE";r.onresult=function(e){cb(e.results[0][0].transcript)};r.onerror=function(){cb(null)};try{r.start()}catch(e){cb(null)}}
+function convPrompt(){
+ var tr=V.msgs.map(function(m){return(m.r==="ai"?"Tú: ":"Alumno: ")+m.de}).join("\n");
+ return 'Eres un interlocutor de práctica de alemán para un hispanohablante que empieza desde cero (nivel A1) y quiere trabajar en logística en Suiza. Escenario: '+SCEN[V.s].c+'\nReglas: habla en alemán estándar muy sencillo, frases de menos de 10 palabras, escritura suiza (ss en lugar de ß) y una sola pregunta cada vez. Si el alumno escribe en español, respóndele en alemán sencillo y anímalo a intentarlo en alemán.\nConversación hasta ahora:\n'+(tr||'(todavía no ha empezado: saluda tú primero y haz la primera pregunta)')+'\nResponde SOLO con JSON: {"de":"tu siguiente mensaje en alemán","es":"traducción al español","fix":"si el último mensaje del alumno tiene errores, explícalos en español en una frase corta y da la versión correcta en alemán; si está bien, cadena vacía"}';
+}
+async function turn(){
+ V.busy=true;V.err="";paint();
+ var msgs=V.msgs;
+ try{
+  var r=await SM.json(convPrompt(),{cache:false});
+  var de=clean(r&&r.de);if(!de)throw new Error("empty");
+  var last=msgs[msgs.length-1];if(last&&last.r==="me"&&r.fix)last.fix=clean(r.fix);
+  msgs.push({r:"ai",de:de,es:clean(r.es)});
+  if(V.msgs===msgs)speak(de);
+ }catch(e){V.err=e&&e.code==="rate_limited"?"Demasiadas peticiones. Espera un momento.":e&&e.code==="not_granted"?"Código de acceso incorrecto. Vuelve a intentarlo.":"No se pudo responder. Envía tu mensaje otra vez."}
+ V.busy=false;if(V.msgs===msgs)paint();
+}
+
+function ring(p){var c=2*Math.PI*34;return '<svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+c*(1-p)+'" transform="rotate(-90 42 42)"/></svg>'}
+function home(){
+ var n=nextLesson(),doneToday=S.last===today(),due=dueCards().length,tot=Object.keys(S.cards).length;
+ var p=(doneToday?.5:0)+((tot&&!due)?.5:0);
+ var h='<div class="hello"><span>Deutsch fürs Lager</span><h1>¡Hola, Juan!</h1></div>';
+ h+='<div class="label"><div class="lt"><span class="tag">'+(n<0?'Curso completo':doneToday?'Hoy cumplido':'Lección de hoy')+'</span>';
+ if(n<0)h+='<h2>Completaste todas las lecciones</h2><p>Crea más lecciones con IA.</p>';
+ else h+='<h2>Lektion '+(n+1)+': '+LESSONS[n].t+'</h2><p>'+(doneToday?'Ya cumpliste hoy. ¿Adelantamos?':'6 frases, mini test y 6 cards nuevas')+'</p><button class="main" id="go">'+(doneToday?'Adelantar':'Empezar')+'</button>';
+ h+='</div><div class="rg">'+ring(p)+'<div class="rc"><b>'+S.streak+'</b><small>racha</small></div></div></div>';
+ h+='<div class="tiles"><button class="tile" id="ai1"><b>Crear lección con IA</b><small>Elige un tema de trabajo</small></button><button class="tile" id="ai2"><b>Hablar en alemán</b><small>Conversación por rol</small></button></div>';h+='<h3>Tu ruta</h3><div class="path">';
+ LESSONS.forEach(function(L,i){var st=S.done.indexOf(i)>=0?'done':(i===n?'cur':'lock');h+='<div class="step '+st+'" data-i="'+i+'" style="margin-left:'+[0,28,56,28,0][i%5]+'px"><div class="nd">'+(st==='done'?'✓':(i+1))+'</div><div><b>'+L.t+'</b><small>'+L.items.length+' frases</small></div></div>'});
+ h+='</div><div class="stats"><div class="stat"><b>'+tot+'</b><small>cards creadas</small></div><div class="stat"><b>'+due+'</b><small>por repasar hoy</small></div></div>';
+ app.innerHTML=h;
+ function start(i){go({view:'lesson',n:i,phase:'learn',i:0,q:0,score:0})}
+ document.getElementById('ai1').onclick=function(){go({view:'gen'})};document.getElementById('ai2').onclick=function(){go({view:'chat',stage:'pick'})};var g=document.getElementById('go');if(g)g.onclick=function(){start(n)};
+ Array.prototype.forEach.call(document.querySelectorAll('.step'),function(e){if(!e.classList.contains('lock'))e.onclick=function(){start(+e.dataset.i)}});
+}
+
+function lesson(){
+ var L=LESSONS[V.n],N=L.items.length,h='';
+ if(V.phase==="learn"){
+  var it=L.items[V.i];
+  h+='<div class="prog"><i style="width:'+(V.i/(N*2)*100)+'%"></i></div>';
+  h+='<div class="card"><div class="de">'+it[0]+'</div><div class="hint">'+it[2]+'</div><div class="es">'+it[1]+'</div></div>';
+  h+='<div class="row"><button id="pl">Escuchar</button><button id="sp">Repetir en voz alta</button></div><div class="msg" id="fb"></div>';
+  h+='<button class="main" id="nx" style="margin-top:8px">'+(V.i<N-1?'Siguiente':'Ir al mini test')+'</button>';
+  app.innerHTML=h;
+  document.getElementById("pl").onclick=function(){speak(it[0])};
+  document.getElementById("sp").onclick=function(){
+   var fb=document.getElementById("fb");fb.textContent="Escuchando…";
+   listen(it[0],function(p,t){fb.textContent=p===null?"Tu navegador no admite reconocimiento de voz. Prueba con Chrome o Safari.":p<0?"No se pudo usar el micrófono. Revisa los permisos.":p>=.7?"Muy bien. Entendí: "+t:"Casi. Entendí: "+t+". Escucha y repite otra vez."});
+  };
+  document.getElementById("nx").onclick=function(){if(V.i<N-1){V.i++;render()}else{V.phase="quiz";V.q=0;V.score=0;render()}};
+  speak(it[0]);
+ }else if(V.phase==="quiz"){
+  var it=L.items[V.q];
+  if(!V.opts){var o=[it[1]];L.items.map(function(x){return x[1]}).filter(function(x){return x!==it[1]}).sort(function(){return Math.random()-.5}).slice(0,2).forEach(function(x){o.push(x)});V.opts=o.sort(function(){return Math.random()-.5})}
+  h+='<div class="prog"><i style="width:'+((N+V.q)/(N*2)*100)+'%"></i></div>';
+  h+='<div class="card"><div class="es" style="margin:0 0 14px">Escucha y elige el significado</div><button id="pl">Escuchar</button></div>';
+  V.opts.forEach(function(x,k){h+='<button class="opt" data-k="'+k+'">'+x+'</button>'});
+  h+='<div class="msg" id="fb"></div><button class="main" id="nx" style="display:none;margin-top:8px">Siguiente</button>';
+  app.innerHTML=h;
+  document.getElementById("pl").onclick=function(){speak(it[0])};
+  Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){b.onclick=function(){
+   var ok=V.opts[b.dataset.k]===it[1];if(ok)V.score++;
+   Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(x){x.disabled=true;if(V.opts[x.dataset.k]===it[1])x.classList.add("ok")});
+   if(!ok)b.classList.add("bad");
+   document.getElementById("fb").textContent=ok?"Correcto: "+it[0]:"Era: "+it[0]+" = "+it[1];
+   var nx=document.getElementById("nx");nx.style.display="block";nx.onclick=function(){V.opts=null;if(V.q<N-1){V.q++;render()}else{finish()}};
+  }});
+  speak(it[0]);
+ }
+}
+function finish(){
+ var L=LESSONS[V.n];
+ L.items.forEach(function(it,i){var id=V.n+"-"+i;if(!S.cards[id])S.cards[id]={id:id,de:it[0],es:it[1],hint:it[2],due:Date.now(),ivl:0,ease:2.3,rep:0}});
+ if(S.done.indexOf(V.n)<0)S.done.push(V.n);
+ var t=today();
+ if(S.lastDay!==t){S.streak=(S.lastDay&&new Date(t)-new Date(S.lastDay)<=DAY*1.5)?S.streak+1:1;S.lastDay=t}
+ S.last=t;save();
+ var sc=V.score,N=L.items.length;
+ app.innerHTML='<div class="label"><span class="tag">Geschafft</span><h2>'+sc+' de '+N+' correctas</h2><p>Se crearon '+N+' cards nuevas con lo que aprendiste hoy. Ya están listas para repasar.</p><button class="main" id="rv" style="margin-bottom:-2px">Repasar ahora</button><div class="bars"></div></div><button id="hm" style="width:100%">Volver al inicio</button>';
+ document.getElementById("rv").onclick=function(){go({view:"review",shown:false})};
+ document.getElementById("hm").onclick=function(){go({view:"home"})};
+}
+
+function nextIvl(c,q){
+ if(q===0)return 0;
+ var base=c.ivl<1?[0,1,2,4][q]:Math.max(1,Math.round(c.ivl*[0,1.2,c.ease,c.ease*1.4][q]));
+ return base;
+}
+function lab(d){return d===0?"10 min":d+(d==1?" día":" días")}
+function review(){
+ var d=dueCards();
+ if(!d.length){app.innerHTML='<div class="label"><span class="tag">Fertig</span><h2>Repaso al día</h2><p>No quedan cards pendientes por ahora.</p><div class="bars"></div></div><button id="hm" style="width:100%">Volver al inicio</button>';document.getElementById("hm").onclick=function(){go({view:"home"})};return}
+ var c=d[0],listenMode=c.rep%2===1,h='<div class="msg" style="margin:0 0 10px;text-align:left">Quedan '+d.length+'</div>';
+ if(!V.shown){
+  h+='<div class="card">'+(listenMode?'<div class="es" style="margin:0 0 14px">¿Qué significa lo que escuchas?</div><button id="pl">Escuchar</button>':'<div class="es" style="margin:0">'+c.es+'</div>')+'</div><button class="main" id="sh">Mostrar respuesta</button>';
+  app.innerHTML=h;
+  if(listenMode){document.getElementById("pl").onclick=function(){speak(c.de)};speak(c.de)}
+  document.getElementById("sh").onclick=function(){V.shown=true;render()};
+ }else{
+  h+='<div class="card"><div class="de">'+c.de+'</div><div class="hint">'+c.hint+'</div><div class="es">'+c.es+'</div></div><div class="row"><button id="pl">Escuchar</button></div><div class="row" style="flex-wrap:wrap">';
+  ["Otra vez","Difícil","Bien","Fácil"].forEach(function(n,q){h+='<button data-q="'+q+'" style="flex:1 1 45%">'+n+'<br><small style="font-weight:400;color:var(--mute)">'+lab(nextIvl(c,q))+'</small></button>'});
+  h+='</div>';
+  app.innerHTML=h;
+  document.getElementById("pl").onclick=function(){speak(c.de)};
+  if(!listenMode)speak(c.de);
+  Array.prototype.forEach.call(document.querySelectorAll("[data-q]"),function(b){b.onclick=function(){
+   var q=+b.dataset.q,iv=nextIvl(c,q);
+   c.rep++;c.ivl=iv;c.due=iv===0?Date.now()+6e5:Date.now()+iv*DAY;
+   if(q===0)c.ease=Math.max(1.3,c.ease-.2);if(q===3)c.ease+=.1;
+   save();V.shown=false;render();
+  }});
+ }
+}
+render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(function(){});
+</script>
+</body>
+</html>

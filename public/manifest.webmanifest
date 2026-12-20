@@ -1,0 +1,16 @@
+{
+  "name": "Deutsch fürs Lager",
+  "short_name": "Deutsch",
+  "description": "Alemán laboral para trabajar en logística en Suiza",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F3F6FB",
+  "theme_color": "#12B5A5",
+  "lang": "es",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
