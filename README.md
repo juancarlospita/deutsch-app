@@ -1,6 +1,6 @@
 # Deutsch fürs Lager
 
-App PWA para aprender alemán laboral (logística, Suiza), con tutor de IA.
+App PWA para aprender alemán laboral (logística, Alemania), con tutor de IA.
 
 ## Estructura
 - `public/` la app (se instala en el móvil)

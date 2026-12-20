@@ -58,7 +58,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .nd{width:48px;height:48px;border-radius:50%;background:var(--line);color:var(--mute);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.1rem;flex:none}
 .step.done .nd{background:var(--ok);color:#fff}
 .step.cur .nd{background:var(--brand);color:#fff;box-shadow:0 0 0 5px color-mix(in srgb,var(--brand) 30%,transparent)}
-.step.cur,.step.done{cursor:pointer}.step.lock{opacity:.55}
+.step.cur,.step.done,.step.open{cursor:pointer}.step.open .nd{background:var(--brand);color:#fff}.step.lock{opacity:.55}
 .stats{display:flex;gap:10px;margin-top:20px}
 .stat{flex:1;background:var(--surface);border-radius:20px;padding:12px 14px;box-shadow:var(--sh)}
 .stat b{display:block;font-size:1.4rem;font-weight:900}.stat small{color:var(--mute)}
@@ -96,7 +96,7 @@ var LESSONS=[
 {t:"Saludos",items:[
 ["Guten Morgen","Buenos días","gu-ten mor-guen"],
 ["Guten Tag","Buenas tardes, buen día","gu-ten tak"],
-["Grüezi","Hola (formal, típico de Suiza)","grü-e-tsi"],
+["Hallo","Hola","ha-lo"],
 ["Ich heiße Juan.","Me llamo Juan.","ij jai-se juan"],
 ["Ich komme aus Venezuela.","Vengo de Venezuela.","ij ko-me aus ve-ne-su-e-la"],
 ["Freut mich.","Mucho gusto.","froit mij"]]},
@@ -148,7 +148,7 @@ function listen(target,cb){
 var V={view:"home"};
 var app=document.getElementById("app");
 function go(v){V=v;render();window.scrollTo(0,0)}
-function nextLesson(){for(var i=0;i<LESSONS.length;i++){if(S.done.indexOf(i)<0)return i}return -1}
+function nextLesson(){for(var i=0;i<LESSONS.length;i++){if(S.done.indexOf(i)<0&&!LESSONS[i].hidden)return i}return -1}
 function dueCards(){var n=Date.now();return Object.keys(S.cards).map(function(k){return S.cards[k]}).filter(function(c){return c.due<=n}).sort(function(a,b){return a.due-b.due})}
 function render(){
  ({home:home,lesson:lesson,review:review,gen:gen,chat:chat})[V.view]();
@@ -190,10 +190,10 @@ async function make(topic){
  if(!topic){fb.textContent="Elige o escribe un tema.";return}
  mk.disabled=true;fb.textContent="Preparando tu lección… puede tardar unos segundos.";
  var known=[];LESSONS.forEach(function(l){l.items.forEach(function(i){known.push(i[0])})});
- var prompt='Eres profesor de alemán para un hispanohablante principiante que quiere trabajar en logística en Suiza. Crea una lección sobre: '+topic+'. Nivel '+(S.done.length<3?'A1 (principiante absoluto)':'A1-A2')+'. Reglas: exactamente 6 frases o palabras útiles y cortas, en alemán estándar con escritura suiza (usa ss en lugar de ß), con artículo en los sustantivos. Para cada una da el alemán, la traducción al español y una pronunciación aproximada para hispanohablantes con guiones. No repitas estas: '+known.slice(-40).join(' | ')+'. Responde SOLO con JSON: {"t":"título corto en español","items":[["alemán","español","pronunciación"]]}';
+ var prompt='Eres profesor de alemán para un hispanohablante principiante que quiere trabajar en logística en Alemania. Crea una lección sobre: '+topic+'. Nivel '+(S.done.length<3?'A1 (principiante absoluto)':'A1-A2')+'. Reglas: enseña el tema en sí, no vocabulario sobre el tema (si piden el abecedario, cada elemento es una letra; si piden los números, cada elemento es un número). Entre 6 y 10 elementos; si el tema es amplio, cubre solo una parte y ponlo en el título (por ejemplo «Abecedario, parte 1»); si en la lista de abajo ya hay partes anteriores, continúa donde quedó. Alemán estándar de Alemania (Hochdeutsch), con ß donde corresponda y sin formas suizas, con artículo en los sustantivos. Formato de cada elemento: [alemán, español, pronunciación]. Para una letra, el alemán es «A wie Apfel» (letra y palabra de ejemplo), el español explica cómo suena la letra y traduce la palabra, y la pronunciación es el nombre de la letra. Ya vistos, no los repitas: '+known.slice(-40).join(' | ')+'. Responde SOLO con JSON: {"t":"título corto en español","items":[["alemán","español","pronunciación"]]}';
  try{
   var r=await SM.json(prompt,{cache:false});
-  var items=((r&&r.items)||[]).map(function(i){return[clean(i[0]),clean(i[1]),clean(i[2])]}).filter(function(i){return i[0]&&i[1]}).slice(0,8);
+  var items=((r&&r.items)||[]).map(function(i){return[clean(i[0]),clean(i[1]),clean(i[2])]}).filter(function(i){return i[0]&&i[1]}).slice(0,10);
   if(items.length<4)throw new Error("short");
   var L={t:clean(r.t)||topic,items:items};
   LESSONS.push(L);S.extra.push(L);save();
@@ -201,10 +201,10 @@ async function make(topic){
  }catch(e){mk.disabled=false;fb.textContent=e&&e.code==="not_granted"?"Código de acceso incorrecto. Vuelve a intentarlo.":e&&e.code==="rate_limited"?"Demasiadas peticiones. Espera un momento y vuelve a intentarlo.":(e&&e.code==="timeout"?"La IA tardó demasiado. Inténtalo otra vez.":"No se pudo crear la lección ("+((e&&(e.status||e.code))||"error")+"). Inténtalo otra vez.")}
 }
 var SCEN=[
-{t:"Entrevista en un almacén",c:"Eres el jefe de personal de un almacén en Zúrich y entrevistas al alumno para un puesto de Lagermitarbeiter."},
-{t:"Primer día de trabajo",c:"Eres un compañero amable que recibe al alumno, nuevo empleado de un centro logístico en Suiza, y le explica lo básico."},
-{t:"Recibir una entrega",c:"Eres un chófer que entrega mercancía en un almacén suizo. El alumno trabaja en recepción y comprueba el albarán."},
-{t:"Hablar con tu jefe",c:"Eres el jefe del alumno en un almacén suizo. Habláis de turnos, horarios y una duda sobre una tarea."}];
+{t:"Entrevista en un almacén",c:"Eres el jefe de personal de un almacén en Múnich y entrevistas al alumno para un puesto de Lagermitarbeiter."},
+{t:"Primer día de trabajo",c:"Eres un compañero amable que recibe al alumno, nuevo empleado de un centro logístico en Alemania, y le explica lo básico."},
+{t:"Recibir una entrega",c:"Eres un chófer que entrega mercancía en un almacén alemán. El alumno trabaja en recepción y comprueba el albarán."},
+{t:"Hablar con tu jefe",c:"Eres el jefe del alumno en un almacén alemán. Habláis de turnos, horarios y una duda sobre una tarea."}];
 function chat(){
  if(V.stage==="talk")return talk();
  var h='<div class="hello"><span>Con IA</span><h1>Hablar en alemán</h1></div><p class="sub">Elige una situación de trabajo. Escribe o habla en alemán y la IA te responde y te corrige.</p><div class="path">';
@@ -236,7 +236,7 @@ function talk(){
 function dictate(cb){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){cb(null);return}var r=new R();r.lang="de-DE";r.onresult=function(e){cb(e.results[0][0].transcript)};r.onerror=function(){cb(null)};try{r.start()}catch(e){cb(null)}}
 function convPrompt(){
  var tr=V.msgs.map(function(m){return(m.r==="ai"?"Tú: ":"Alumno: ")+m.de}).join("\n");
- return 'Eres un interlocutor de práctica de alemán para un hispanohablante que empieza desde cero (nivel A1) y quiere trabajar en logística en Suiza. Escenario: '+SCEN[V.s].c+'\nReglas: habla en alemán estándar muy sencillo, frases de menos de 10 palabras, escritura suiza (ss en lugar de ß) y una sola pregunta cada vez. Si el alumno escribe en español, respóndele en alemán sencillo y anímalo a intentarlo en alemán.\nConversación hasta ahora:\n'+(tr||'(todavía no ha empezado: saluda tú primero y haz la primera pregunta)')+'\nResponde SOLO con JSON: {"de":"tu siguiente mensaje en alemán","es":"traducción al español","fix":"si el último mensaje del alumno tiene errores, explícalos en español en una frase corta y da la versión correcta en alemán; si está bien, cadena vacía"}';
+ return 'Eres un interlocutor de práctica de alemán para un hispanohablante que empieza desde cero (nivel A1) y quiere trabajar en logística en Alemania. Escenario: '+SCEN[V.s].c+'\nReglas: habla en alemán estándar muy sencillo, frases de menos de 10 palabras, alemán estándar de Alemania con ß donde corresponda y una sola pregunta cada vez. Si el alumno escribe en español, respóndele en alemán sencillo y anímalo a intentarlo en alemán.\nConversación hasta ahora:\n'+(tr||'(todavía no ha empezado: saluda tú primero y haz la primera pregunta)')+'\nResponde SOLO con JSON: {"de":"tu siguiente mensaje en alemán","es":"traducción al español","fix":"si el último mensaje del alumno tiene errores, explícalos en español en una frase corta y da la versión correcta en alemán; si está bien, cadena vacía"}';
 }
 async function turn(){
  V.busy=true;V.err="";paint();
@@ -261,11 +261,11 @@ function home(){
  else h+='<h2>Lektion '+(n+1)+': '+LESSONS[n].t+'</h2><p>'+(doneToday?'Ya cumpliste hoy. ¿Adelantamos?':'6 frases, mini test y 6 cards nuevas')+'</p><button class="main" id="go">'+(doneToday?'Adelantar':'Empezar')+'</button>';
  h+='</div><div class="rg">'+ring(p)+'<div class="rc"><b>'+S.streak+'</b><small>racha</small></div></div></div>';
  h+='<div class="tiles"><button class="tile" id="ai1"><b>Crear lección con IA</b><small>Elige un tema de trabajo</small></button><button class="tile" id="ai2"><b>Hablar en alemán</b><small>Conversación por rol</small></button></div>';h+='<h3>Tu ruta</h3><div class="path">';
- LESSONS.forEach(function(L,i){var st=S.done.indexOf(i)>=0?'done':(i===n?'cur':'lock');h+='<div class="step '+st+'" data-i="'+i+'" style="margin-left:'+[0,28,56,28,0][i%5]+'px"><div class="nd">'+(st==='done'?'✓':(i+1))+'</div><div><b>'+L.t+'</b><small>'+L.items.length+' frases</small></div></div>'});
+ LESSONS.forEach(function(L,i){if(L.hidden)return;var st=S.done.indexOf(i)>=0?'done':(i===n?'cur':(i>=5?'open':'lock'));h+='<div class="step '+st+'" data-i="'+i+'" style="margin-left:'+[0,28,56,28,0][i%5]+'px"><div class="nd">'+(st==='done'?'✓':(i+1))+'</div><div><b>'+L.t+'</b><small>'+L.items.length+' frases</small></div>'+(i>=5?'<button class="x del" data-d="'+i+'" aria-label="Borrar lección" style="margin-left:auto">✕</button>':'')+'</div>'});
  h+='</div><div class="stats"><div class="stat"><b>'+tot+'</b><small>cards creadas</small></div><div class="stat"><b>'+due+'</b><small>por repasar hoy</small></div></div>';
  app.innerHTML=h;
  function start(i){go({view:'lesson',n:i,phase:'learn',i:0,q:0,score:0})}
- document.getElementById('ai1').onclick=function(){go({view:'gen'})};document.getElementById('ai2').onclick=function(){go({view:'chat',stage:'pick'})};var g=document.getElementById('go');if(g)g.onclick=function(){start(n)};
+ Array.prototype.forEach.call(document.querySelectorAll('.del'),function(b){b.onclick=function(e){e.stopPropagation();var i=+b.dataset.d;if(!confirm('¿Borrar esta lección?'))return;LESSONS[i].hidden=true;save();render()}});document.getElementById('ai1').onclick=function(){go({view:'gen'})};document.getElementById('ai2').onclick=function(){go({view:'chat',stage:'pick'})};var g=document.getElementById('go');if(g)g.onclick=function(){start(n)};
  Array.prototype.forEach.call(document.querySelectorAll('.step'),function(e){if(!e.classList.contains('lock'))e.onclick=function(){start(+e.dataset.i)}});
 }
 
