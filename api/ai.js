@@ -6,21 +6,28 @@ async function gemini(prompt) {
   const models = [process.env.GEMINI_MODEL || "gemini-3.5-flash", process.env.GEMINI_FALLBACK || "gemini-3.5-flash-lite"];
   let last = 502;
   for (const model of models) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { maxOutputTokens: 2500, responseMimeType: "application/json" },
-      }),
-    });
-    if (r.ok) {
-      const d = await r.json();
-      const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
-      return { text: parts.map((p) => p.text || "").join("") };
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        signal: AbortSignal.timeout(22000),
+        headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: { maxOutputTokens: 2500, responseMimeType: "application/json" },
+        }),
+      });
+      if (r.ok) {
+        const d = await r.json();
+        const parts = (d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || [];
+        return { text: parts.map((p) => p.text || "").join("") };
+      }
+      last = r.status;
+      console.error("Gemini", model, r.status, (await r.text()).slice(0, 300));
+      if (r.status !== 429 && r.status !== 404 && r.status !== 503) break;
+    } catch (e) {
+      last = 504; // tiempo agotado: probamos el modelo de reserva
+      console.error("Gemini", model, "timeout/network", String(e));
     }
-    last = r.status;
-    if (r.status !== 429 && r.status !== 404) break; // solo probamos el modelo de reserva si hay límite o nombre inválido
   }
   return { status: last };
 }

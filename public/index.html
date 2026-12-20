@@ -166,17 +166,17 @@ function render(){
 var SM={json:async function(prompt){
  var code=localStorage.getItem("dfl_code");
  if(!code){code=window.prompt("Código de acceso");if(!code)throw{code:"not_granted"};localStorage.setItem("dfl_code",code)}
- var r;try{r=await fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json","x-access-code":code},body:JSON.stringify({prompt:prompt})})}catch(e){throw{code:"network"}}
+ var r,ac=new AbortController(),tm=setTimeout(function(){ac.abort()},55000);try{r=await fetch("/api/ai",{method:"POST",signal:ac.signal,headers:{"content-type":"application/json","x-access-code":code},body:JSON.stringify({prompt:prompt})})}catch(e){clearTimeout(tm);throw{code:e&&e.name==="AbortError"?"timeout":"network"}}clearTimeout(tm);
  if(r.status===401){localStorage.removeItem("dfl_code");throw{code:"not_granted"}}
  if(r.status===429)throw{code:"rate_limited"};
- if(!r.ok)throw{code:"error"};
+ if(!r.ok){var dd={};try{dd=await r.json()}catch(x){}throw{code:"error",status:r.status,detail:dd.error||""}}
  var d=await r.json(),t=String(d.text||""),a=t.indexOf("{"),b=t.lastIndexOf("}");
  return JSON.parse(t.slice(a,b+1));
 }};
 function clean(s){return String(s==null?"":s).replace(/[<>&"`\\]/g,"").replace(/\s+/g," ").trim().slice(0,160)}
 var TOPICS=["Entrevista de trabajo","Chófer y rutas","Seguridad en el almacén","Horas y turnos","Pedir ayuda a un compañero","Números y cantidades"];
 function gen(){
- var h='<div class="top"><button class="x" id="bk" aria-label="Volver">←</button></div><h1>Crea tu lección</h1><p class="sub">Elige un tema o escribe el tuyo. Claude prepara frases para tu nivel y las añade a tu ruta.</p><div class="chips">';
+ var h='<div class="top"><button class="x" id="bk" aria-label="Volver">←</button></div><h1>Crea tu lección</h1><p class="sub">Elige un tema o escribe el tuyo. La IA prepara frases para tu nivel y las añade a tu ruta.</p><div class="chips">';
  TOPICS.forEach(function(t,i){h+='<button class="chip" data-t="'+i+'">'+t+'</button>'});
  h+='</div><input id="tp" class="inp" placeholder="Otro tema, por ejemplo: hablar con un cliente"><button class="main" id="mk" style="margin-top:12px">Crear lección</button><div class="msg" id="fb">'+(SM?'':'La IA no está disponible.')+'</div>';
  app.innerHTML=h;
@@ -188,7 +188,7 @@ async function make(topic){
  var fb=document.getElementById("fb"),mk=document.getElementById("mk");
  if(!SM){fb.textContent="La IA no está disponible.";return}
  if(!topic){fb.textContent="Elige o escribe un tema.";return}
- mk.disabled=true;fb.textContent="Claude está preparando tu lección…";
+ mk.disabled=true;fb.textContent="Preparando tu lección… puede tardar unos segundos.";
  var known=[];LESSONS.forEach(function(l){l.items.forEach(function(i){known.push(i[0])})});
  var prompt='Eres profesor de alemán para un hispanohablante principiante que quiere trabajar en logística en Suiza. Crea una lección sobre: '+topic+'. Nivel '+(S.done.length<3?'A1 (principiante absoluto)':'A1-A2')+'. Reglas: exactamente 6 frases o palabras útiles y cortas, en alemán estándar con escritura suiza (usa ss en lugar de ß), con artículo en los sustantivos. Para cada una da el alemán, la traducción al español y una pronunciación aproximada para hispanohablantes con guiones. No repitas estas: '+known.slice(-40).join(' | ')+'. Responde SOLO con JSON: {"t":"título corto en español","items":[["alemán","español","pronunciación"]]}';
  try{
@@ -198,7 +198,7 @@ async function make(topic){
   var L={t:clean(r.t)||topic,items:items};
   LESSONS.push(L);S.extra.push(L);save();
   go({view:"lesson",n:LESSONS.length-1,phase:"learn",i:0,q:0,score:0});
- }catch(e){mk.disabled=false;fb.textContent=e&&e.code==="not_granted"?"Código de acceso incorrecto. Vuelve a intentarlo.":e&&e.code==="rate_limited"?"Demasiadas peticiones. Espera un momento y vuelve a intentarlo.":"No se pudo crear la lección. Inténtalo otra vez."}
+ }catch(e){mk.disabled=false;fb.textContent=e&&e.code==="not_granted"?"Código de acceso incorrecto. Vuelve a intentarlo.":e&&e.code==="rate_limited"?"Demasiadas peticiones. Espera un momento y vuelve a intentarlo.":(e&&e.code==="timeout"?"La IA tardó demasiado. Inténtalo otra vez.":"No se pudo crear la lección ("+((e&&(e.status||e.code))||"error")+"). Inténtalo otra vez.")}
 }
 var SCEN=[
 {t:"Entrevista en un almacén",c:"Eres el jefe de personal de un almacén en Zúrich y entrevistas al alumno para un puesto de Lagermitarbeiter."},
@@ -207,7 +207,7 @@ var SCEN=[
 {t:"Hablar con tu jefe",c:"Eres el jefe del alumno en un almacén suizo. Habláis de turnos, horarios y una duda sobre una tarea."}];
 function chat(){
  if(V.stage==="talk")return talk();
- var h='<div class="hello"><span>Con IA</span><h1>Hablar en alemán</h1></div><p class="sub">Elige una situación de trabajo. Escribe o habla en alemán y Claude te responde y te corrige.</p><div class="path">';
+ var h='<div class="hello"><span>Con IA</span><h1>Hablar en alemán</h1></div><p class="sub">Elige una situación de trabajo. Escribe o habla en alemán y la IA te responde y te corrige.</p><div class="path">';
  SCEN.forEach(function(s,i){h+='<div class="step cur" data-i="'+i+'"><div class="nd">'+(i+1)+'</div><div><b>'+s.t+'</b></div></div>'});
  h+='</div>'+(SM?'':'<div class="msg">La IA no está disponible.</div>');
  app.innerHTML=h;
@@ -247,7 +247,7 @@ async function turn(){
   var last=msgs[msgs.length-1];if(last&&last.r==="me"&&r.fix)last.fix=clean(r.fix);
   msgs.push({r:"ai",de:de,es:clean(r.es)});
   if(V.msgs===msgs)speak(de);
- }catch(e){V.err=e&&e.code==="rate_limited"?"Demasiadas peticiones. Espera un momento.":e&&e.code==="not_granted"?"Código de acceso incorrecto. Vuelve a intentarlo.":"No se pudo responder. Envía tu mensaje otra vez."}
+ }catch(e){V.err=e&&e.code==="rate_limited"?"Demasiadas peticiones. Espera un momento.":e&&e.code==="not_granted"?"Código de acceso incorrecto. Vuelve a intentarlo.":(e&&e.code==="timeout"?"La IA tardó demasiado. Envía tu mensaje otra vez.":"No se pudo responder ("+((e&&(e.status||e.code))||"error")+"). Envía tu mensaje otra vez.")}
  V.busy=false;if(V.msgs===msgs)paint();
 }
 
