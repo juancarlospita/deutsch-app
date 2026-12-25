@@ -10,6 +10,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Deutsch">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="/config.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
 <style>
@@ -86,7 +88,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .compose .inp{flex:1;padding:12px 14px}
 .compose .x{width:48px;height:48px}
 .compose svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.top b{font-weight:900}
+.top b{font-weight:900}.lvh{font-weight:900;color:var(--mute);margin:10px 0 0;font-size:.9rem}
 </style>
 </head>
 <body>
@@ -130,10 +132,14 @@ var LESSONS=[
 ["Die Ware ist beschädigt.","La mercancía está dañada.","di va-re ist be-sche-dijt"]]}
 ];
 var DAY=864e5;
-function def(){return{cards:{},done:[],last:"",streak:0,lastDay:""}}
-function load(){try{var s=JSON.parse(localStorage.getItem("dfl")||"null");return s||def()}catch(e){return def()}}
-var S=load();S.extra=S.extra||[];S.extra.forEach(function(l){LESSONS.push(l)});
-function save(){try{localStorage.setItem("dfl",JSON.stringify(S))}catch(e){}}
+function def(){return{cards:{},done:[],last:"",streak:0,lastDay:"",pd:{},gen:{},sc:{}}}
+var USER=null,SB=null,saveT=null;
+try{if(window.SUPABASE_URL&&window.supabase&&SUPABASE_URL.indexOf("http")===0)SB=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY)}catch(e){}
+function key(){return"dfl_"+(USER?USER.id:"local")}
+function load(){try{return JSON.parse(localStorage.getItem(key())||"null")}catch(e){return null}}
+function applyState(st){S=Object.assign(def(),st||{});S.extra=S.extra||[];S.pd=S.pd||{};S.gen=S.gen||{};S.sc=S.sc||{};LESSONS.length=5;S.extra.forEach(function(l){LESSONS.push(l)})}
+function save(){try{localStorage.setItem(key(),JSON.stringify(S))}catch(e){}
+ if(SB&&USER){clearTimeout(saveT);saveT=setTimeout(function(){SB.from("progress").upsert({user_id:USER.id,state:S,updated_at:new Date().toISOString()}).then(function(r){if(r.error)console.error(r.error)})},1200)}}
 function today(){return new Date().toISOString().slice(0,10)}
 function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang="de-DE";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function norm(s){return s.toLowerCase().replace(/ß/g,"ss").replace(/[^a-zäöüss ]/g,"").split(/\s+/).filter(Boolean)}
@@ -151,10 +157,10 @@ function go(v){V=v;render();window.scrollTo(0,0)}
 function nextLesson(){for(var i=0;i<LESSONS.length;i++){if(S.done.indexOf(i)<0&&!LESSONS[i].hidden)return i}return -1}
 function dueCards(){var n=Date.now();return Object.keys(S.cards).map(function(k){return S.cards[k]}).filter(function(c){return c.due<=n}).sort(function(a,b){return a.due-b.due})}
 function render(){
- ({home:home,lesson:lesson,review:review,gen:gen,chat:chat})[V.view]();
+ ({home:home,lesson:lesson,review:review,gen:gen,chat:chat,auth:auth,ex:ex})[V.view]();
  if(V.view==='lesson'){var pr=app.querySelector('.prog');if(pr){var w=document.createElement('div');w.className='top';pr.parentNode.insertBefore(w,pr);var x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','Salir');x.onclick=function(){go({view:'home'})};w.appendChild(x);w.appendChild(pr)}}
  var o=document.getElementById('tabs');if(o)o.remove();
- if(V.view==='lesson'||V.view==='gen'||(V.view==='chat'&&V.stage==='talk'))return;
+ if(V.view==='lesson'||V.view==='gen'||V.view==='auth'||V.view==='ex'||(V.view==='chat'&&V.stage==='talk'))return;
  var d=dueCards().length,t=document.createElement('nav');t.id='tabs';
  t.innerHTML='<button id="t1" class="'+(V.view==='home'?'on':'')+'"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button><button id="t3" class="'+(V.view==='chat'?'on':'')+'"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/></svg>Hablar</button><button id="t2" class="'+(V.view==='review'?'on':'')+'"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="14" rx="3"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Repasar'+(d?'<b>'+d+'</b>':'')+'</button>';
  document.body.appendChild(t);
@@ -164,10 +170,10 @@ function render(){
 }
 
 var SM={json:async function(prompt){
- var code=localStorage.getItem("dfl_code");
- if(!code){code=window.prompt("Código de acceso");if(!code)throw{code:"not_granted"};localStorage.setItem("dfl_code",code)}
- var r,ac=new AbortController(),tm=setTimeout(function(){ac.abort()},55000);try{r=await fetch("/api/ai",{method:"POST",signal:ac.signal,headers:{"content-type":"application/json","x-access-code":code},body:JSON.stringify({prompt:prompt})})}catch(e){clearTimeout(tm);throw{code:e&&e.name==="AbortError"?"timeout":"network"}}clearTimeout(tm);
- if(r.status===401){localStorage.removeItem("dfl_code");throw{code:"not_granted"}}
+ var ses=SB?(await SB.auth.getSession()).data.session:null;if(!ses)throw{code:"not_granted"};
+ var r,ac=new AbortController(),tm=setTimeout(function(){ac.abort()},55000);
+ try{r=await fetch("/api/ai",{method:"POST",signal:ac.signal,headers:{"content-type":"application/json","authorization":"Bearer "+ses.access_token},body:JSON.stringify({prompt:prompt})})}catch(e){clearTimeout(tm);throw{code:e&&e.name==="AbortError"?"timeout":"network"}}clearTimeout(tm);
+ if(r.status===401)throw{code:"not_granted"};
  if(r.status===429)throw{code:"rate_limited"};
  if(!r.ok){var dd={};try{dd=await r.json()}catch(x){}throw{code:"error",status:r.status,detail:dd.error||""}}
  var d=await r.json(),t=String(d.text||""),a=t.indexOf("{"),b=t.lastIndexOf("}");
@@ -198,13 +204,14 @@ async function make(topic){
   var L={t:clean(r.t)||topic,items:items};
   LESSONS.push(L);S.extra.push(L);save();
   go({view:"lesson",n:LESSONS.length-1,phase:"learn",i:0,q:0,score:0});
- }catch(e){mk.disabled=false;fb.textContent=e&&e.code==="not_granted"?"Código de acceso incorrecto. Vuelve a intentarlo.":e&&e.code==="rate_limited"?"Demasiadas peticiones. Espera un momento y vuelve a intentarlo.":(e&&e.code==="timeout"?"La IA tardó demasiado. Inténtalo otra vez.":"No se pudo crear la lección ("+((e&&(e.status||e.code))||"error")+"). Inténtalo otra vez.")}
+ }catch(e){mk.disabled=false;fb.textContent=e&&e.code==="not_granted"?"Tu sesión caducó. Cierra sesión y vuelve a entrar.":e&&e.code==="rate_limited"?"Demasiadas peticiones o límite diario alcanzado. Inténtalo más tarde.":(e&&e.code==="timeout"?"La IA tardó demasiado. Inténtalo otra vez.":"No se pudo crear la lección ("+((e&&(e.status||e.code))||"error")+"). Inténtalo otra vez.")}
 }
 var SCEN=[
 {t:"Entrevista en un almacén",c:"Eres el jefe de personal de un almacén en Múnich y entrevistas al alumno para un puesto de Lagermitarbeiter."},
 {t:"Primer día de trabajo",c:"Eres un compañero amable que recibe al alumno, nuevo empleado de un centro logístico en Alemania, y le explica lo básico."},
 {t:"Recibir una entrega",c:"Eres un chófer que entrega mercancía en un almacén alemán. El alumno trabaja en recepción y comprueba el albarán."},
-{t:"Hablar con tu jefe",c:"Eres el jefe del alumno en un almacén alemán. Habláis de turnos, horarios y una duda sobre una tarea."}];
+{t:"Hablar con tu jefe",c:"Eres el jefe del alumno en un almacén alemán. Habláis de turnos, horarios y una duda sobre una tarea."},
+{t:"Simulacro de entrevista (con nota)",c:"Eres el jefe de personal de una empresa logística en Alemania y entrevistas al alumno para un puesto de almacén. Haz las preguntas de una en una: presentación, experiencia, motivación, disponibilidad, idiomas y si tiene preguntas.",iv:true}];
 function chat(){
  if(V.stage==="talk")return talk();
  var h='<div class="hello"><span>Con IA</span><h1>Hablar en alemán</h1></div><p class="sub">Elige una situación de trabajo. Escribe o habla en alemán y la IA te responde y te corrige.</p><div class="path">';
@@ -218,15 +225,15 @@ function paint(){
  var h="";
  V.msgs.forEach(function(m,i){h+=m.r==="ai"?'<div class="b ai"><div class="de2">'+m.de+'</div><div class="tr">'+m.es+'</div><button class="x pl" data-i="'+i+'" aria-label="Escuchar">▶</button></div>':'<div class="b me">'+m.de+(m.fix?'<div class="fix">'+m.fix+'</div>':'')+'</div>'});
  if(V.busy)h+='<div class="b ai"><div class="tr">Escribiendo…</div></div>';
- if(V.err)h+='<div class="msg">'+V.err+'</div>';
- l.innerHTML=h;window.scrollTo(0,document.body.scrollHeight);
+ if(V.err)h+='<div class="msg">'+V.err+'</div>';if(V.result)h+=resultHtml();
+ l.innerHTML=h;var rb=document.getElementById("rb");if(rb)rb.onclick=function(){go({view:"home"})};window.scrollTo(0,document.body.scrollHeight);
 }
 function talk(){
  app.innerHTML='<div class="top"><button class="x" id="bk" aria-label="Volver">←</button><b>'+SCEN[V.s].t+'</b></div><div id="log"></div><div class="compose"><button class="x" id="mic" aria-label="Hablar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><input id="in" class="inp" placeholder="Escribe o habla en alemán" autocomplete="off"><button class="main" id="sd" style="width:auto;padding:0 18px">Enviar</button></div>';
  document.getElementById("bk").onclick=function(){go({view:"chat",stage:"pick"})};
  document.getElementById("log").onclick=function(e){var b=e.target.closest(".pl");if(b)speak(V.msgs[+b.dataset.i].de)};
  var inp=document.getElementById("in");
- function send(){var t=clean(inp.value);if(!t||V.busy)return;inp.value="";V.msgs.push({r:"me",de:t});turn()}
+ function send(){var t=clean(inp.value);if(!t||V.busy||V.result)return;inp.value="";V.msgs.push({r:"me",de:t});turn()}
  document.getElementById("sd").onclick=send;
  inp.onkeydown=function(e){if(e.key==="Enter")send()};
  document.getElementById("mic").onclick=function(){inp.placeholder="Escuchando…";dictate(function(t){inp.placeholder="Escribe o habla en alemán";if(t){inp.value=clean(t)}else{V.err="No se pudo usar el micrófono. Escribe tu respuesta.";paint()}})};
@@ -239,6 +246,7 @@ function convPrompt(){
  return 'Eres un interlocutor de práctica de alemán para un hispanohablante que empieza desde cero (nivel A1) y quiere trabajar en logística en Alemania. Escenario: '+SCEN[V.s].c+'\nReglas: habla en alemán estándar muy sencillo, frases de menos de 10 palabras, alemán estándar de Alemania con ß donde corresponda y una sola pregunta cada vez. Si el alumno escribe en español, respóndele en alemán sencillo y anímalo a intentarlo en alemán.\nConversación hasta ahora:\n'+(tr||'(todavía no ha empezado: saluda tú primero y haz la primera pregunta)')+'\nResponde SOLO con JSON: {"de":"tu siguiente mensaje en alemán","es":"traducción al español","fix":"si el último mensaje del alumno tiene errores, explícalos en español en una frase corta y da la versión correcta en alemán; si está bien, cadena vacía"}';
 }
 async function turn(){
+ if(SCEN[V.s].iv&&V.msgs.filter(function(m){return m.r==="me"}).length>=6)return evalInterview();
  V.busy=true;V.err="";paint();
  var msgs=V.msgs;
  try{
@@ -247,30 +255,191 @@ async function turn(){
   var last=msgs[msgs.length-1];if(last&&last.r==="me"&&r.fix)last.fix=clean(r.fix);
   msgs.push({r:"ai",de:de,es:clean(r.es)});
   if(V.msgs===msgs)speak(de);
- }catch(e){V.err=e&&e.code==="rate_limited"?"Demasiadas peticiones. Espera un momento.":e&&e.code==="not_granted"?"Código de acceso incorrecto. Vuelve a intentarlo.":(e&&e.code==="timeout"?"La IA tardó demasiado. Envía tu mensaje otra vez.":"No se pudo responder ("+((e&&(e.status||e.code))||"error")+"). Envía tu mensaje otra vez.")}
+ }catch(e){V.err=e&&e.code==="rate_limited"?"Demasiadas peticiones. Espera un momento.":e&&e.code==="not_granted"?"Tu sesión caducó. Cierra sesión y vuelve a entrar.":(e&&e.code==="timeout"?"La IA tardó demasiado. Envía tu mensaje otra vez.":"No se pudo responder ("+((e&&(e.status||e.code))||"error")+"). Envía tu mensaje otra vez.")}
  V.busy=false;if(V.msgs===msgs)paint();
 }
 
+function doExport(){var b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="deutsch-progreso.json";a.click()}
+function doImport(){var f=document.createElement("input");f.type="file";f.accept="application/json";f.onchange=function(){var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||typeof o.cards!=="object")throw 0;applyState(o);save();render()}catch(e){alert("Archivo no válido")}};r.readAsText(f.files[0])};f.click()}
+function auth(){
+ if(!SB){app.innerHTML='<div class="label"><div class="lt"><h2>Falta configurar la base de datos</h2><p>Completa public/config.js con los datos de tu proyecto de Supabase.</p></div></div>';return}
+ var up=V.mode==="up";
+ app.innerHTML='<div class="hello"><span>Deutsch fürs Lager</span><h1>'+(up?'Crear cuenta':'Entrar')+'</h1></div>'+(up?'<input id="nm" class="inp" placeholder="Tu nombre" style="margin-bottom:10px">':'')+'<input id="em" class="inp" type="email" placeholder="Correo" autocomplete="email" style="margin-bottom:10px"><input id="pw" class="inp" type="password" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="'+(up?'new-password':'current-password')+'"><button class="main" id="ok" style="margin-top:12px">'+(up?'Crear cuenta':'Entrar')+'</button><div class="msg" id="fb"></div><button class="link" id="sw" style="width:100%;color:var(--brand)">'+(up?'Ya tengo cuenta':'Crear cuenta nueva')+'</button>';
+ document.getElementById("sw").onclick=function(){go({view:"auth",mode:up?"in":"up"})};
+ document.getElementById("ok").onclick=async function(){
+  var fb=document.getElementById("fb"),em=document.getElementById("em").value.trim(),pw=document.getElementById("pw").value;
+  if(!em||pw.length<6){fb.textContent="Escribe tu correo y una contraseña de al menos 6 caracteres.";return}
+  fb.textContent="Un momento…";var r;
+  if(up){r=await SB.auth.signUp({email:em,password:pw,options:{data:{name:clean(document.getElementById("nm").value)}}});
+   if(r.error){fb.textContent="No se pudo crear la cuenta: "+r.error.message;return}
+   if(!r.data.session){fb.textContent="Cuenta creada. Revisa tu correo para confirmarla y luego entra.";return}
+   return enter(r.data.session.user)}
+  r=await SB.auth.signInWithPassword({email:em,password:pw});
+  if(r.error){fb.textContent="Correo o contraseña incorrectos.";return}
+  enter(r.data.user);
+ };
+}
+async function enter(u){
+ USER=u;var st=load();
+ var r=await SB.from("progress").select("state").eq("user_id",u.id).maybeSingle();
+ if(r.error){applyState(st||def())}
+ else if(r.data&&r.data.state&&r.data.state.cards){applyState(r.data.state)}
+ else{var old=null;try{old=JSON.parse(localStorage.getItem("dfl")||"null")}catch(e){}applyState(st||old||def());save()}
+ V={view:"home"};render();
+}
+async function boot(){
+ if(!SB){V={view:"auth"};return render()}
+ SB.auth.onAuthStateChange(function(ev){if(ev==="SIGNED_OUT"){USER=null;applyState(def());V={view:"auth",mode:"in"};render()}});
+ var r=await SB.auth.getSession();
+ if(r.data.session){await enter(r.data.session.user)}else{V={view:"auth",mode:"in"};render()}
+}
+var PATH=[
+{id:"b0",k:"base",n:0,l:"A1",t:"Saludos"},
+{id:"a1-abc1",k:"lesson",l:"A1",t:"Abecedario, parte 1",d:"las letras A a M del alfabeto alemán con su sonido, en formato «A wie Apfel»"},
+{id:"a1-abc2",k:"lesson",l:"A1",t:"Abecedario, parte 2",d:"las letras N a Z y Ä, Ö, Ü, ß del alfabeto alemán con su sonido, en formato «N wie Name»"},
+{id:"a1-num1",k:"lesson",l:"A1",t:"Números del 0 al 20",d:"los números del 0 al 20 (cada elemento es un número)"},
+{id:"a1-me",k:"lesson",l:"A1",t:"Presentarte",d:"presentarse: nombre, edad, origen, dónde vives, idiomas que hablas"},
+{id:"a1-g-art",k:"grammar",l:"A1",t:"der, die, das",d:"los artículos der, die, das y el género de los sustantivos"},
+{id:"a1-g-sein",k:"grammar",l:"A1",t:"sein (ser/estar)",d:"conjugación del verbo sein en presente"},
+{id:"b1",k:"base",n:1,l:"A1",t:"Almacén"},
+{id:"a1-num2",k:"lesson",l:"A1",t:"Números hasta 100 y precios",d:"los números del 20 al 100 y cómo decir precios y cantidades"},
+{id:"a1-g-haben",k:"grammar",l:"A1",t:"haben (tener)",d:"conjugación del verbo haben en presente y su uso"},
+{id:"a1-time",k:"lesson",l:"A1",t:"Días, meses y hora",d:"días de la semana, meses y cómo decir la hora"},
+{id:"b2",k:"base",n:2,l:"A1",t:"Trabajo"},
+{id:"a1-g-reg",k:"grammar",l:"A1",t:"Verbos regulares",d:"conjugación de verbos regulares en presente (arbeiten, wohnen, lernen)"},
+{id:"a1-g-order",k:"grammar",l:"A1",t:"Orden de la frase",d:"orden de la frase afirmativa y de las preguntas (verbo en segunda posición)"},
+{id:"b3",k:"base",n:3,l:"A1",t:"Hablar con calma"},
+{id:"a1-fam",k:"lesson",l:"A1",t:"Familia y profesiones",d:"miembros de la familia y profesiones habituales"},
+{id:"a1-int",k:"interview",l:"A1",t:"Simulacro de entrevista"},
+{id:"a1-test",k:"test",l:"A1",t:"Test de nivel A1"},
+{id:"a2-g-neg",k:"grammar",l:"A2",t:"nicht y kein",d:"la negación con nicht y kein"},
+{id:"a2-loc",k:"lesson",l:"A2",t:"Orientarse en el almacén",d:"ubicaciones y direcciones dentro de un almacén (links, rechts, oben, unten, neben...)"},
+{id:"a2-g-mod",k:"grammar",l:"A2",t:"können, müssen, wollen",d:"los verbos modales können, müssen, wollen y dürfen"},
+{id:"b4",k:"base",n:4,l:"A2",t:"Transporte y aduana"},
+{id:"a2-g-akk",k:"grammar",l:"A2",t:"El acusativo",d:"el caso acusativo con artículos y pronombres"},
+{id:"a2-tools",k:"lesson",l:"A2",t:"Maquinaria y seguridad",d:"herramientas, maquinaria (Gabelstapler...) y normas de seguridad en el almacén"},
+{id:"a2-g-perf",k:"grammar",l:"A2",t:"El pasado (Perfekt)",d:"el Perfekt con haben y sein para hablar del pasado"},
+{id:"a2-prob",k:"lesson",l:"A2",t:"Problemas en el trabajo",d:"avisar de problemas, errores, retrasos o mercancía dañada y pedir ayuda"},
+{id:"a2-int",k:"interview",l:"A2",t:"Simulacro de entrevista 2"},
+{id:"a2-test",k:"test",l:"A2",t:"Test de nivel A2"}];
+var KL={base:"Lección",lesson:"Lección",grammar:"Gramática",interview:"Entrevista",test:"Test de nivel"};
+var KD={base:"Frases nuevas, mini test y cards",lesson:"Frases nuevas, mini test y cards",grammar:"Explicación breve y ejercicios",interview:"6 preguntas y una nota al final",test:"10 preguntas para medir tu nivel"};
+function pdone(x){return x.k==="base"?S.done.indexOf(x.n)>=0:!!S.pd[x.id]}
+function pnext(){for(var i=0;i<PATH.length;i++)if(!pdone(PATH[i]))return i;return-1}
+function cl(s,n){return String(s==null?"":s).replace(/[<>&"`\\]/g,"").replace(/\s+/g," ").trim().slice(0,n)}
+function genPrompt(x){
+ var b='Eres profesor de alemán (alemán estándar de Alemania, con ß) para un hispanohablante que empieza desde cero y quiere trabajar en logística. Responde SOLO con JSON válido. ';
+ if(x.k==="lesson"){var kn=[];LESSONS.forEach(function(l){l.items.forEach(function(i){kn.push(i[0])})});
+  return b+'Crea una lección sobre: '+x.d+'. Nivel '+x.l+'. Entre 6 y 10 elementos cortos, con artículo en los sustantivos. Formato de cada elemento: [alemán, español, pronunciación aproximada para hispanohablantes con guiones]. Para una letra, el alemán es «A wie Apfel», el español explica cómo suena y traduce la palabra. No repitas: '+kn.slice(-40).join(" | ")+'. JSON: {"t":"título","items":[["","",""]]}'}
+ if(x.k==="grammar")return b+'Explica en español, muy claro y en menos de 90 palabras, este tema: '+x.d+'. Nivel '+x.l+'. Da 4 ejemplos del trabajo en logística y 3 preguntas de opción múltiple en español con frases en alemán con hueco (___), con 3 opciones y una sola correcta; "a" es el índice (0, 1 o 2) de la correcta. JSON: {"t":"","explain":"","examples":[["alemán","español"]],"quiz":[{"q":"","opts":["","",""],"a":0}]}';
+ return b+'Crea un test de nivel '+x.l+' con 10 preguntas de opción múltiple en español (con frases en alemán) sobre vocabulario, gramática y frases de trabajo propias de ese nivel, con 3 opciones y una sola correcta; "a" es el índice (0, 1 o 2) de la correcta y varía su posición. JSON: {"t":"","quiz":[{"q":"","opts":["","",""],"a":0}]}';
+}
+function normGen(x,r){
+ if(x.k==="lesson"){var it=((r&&r.items)||[]).map(function(i){return[cl(i[0],120),cl(i[1],160),cl(i[2],120)]}).filter(function(i){return i[0]&&i[1]}).slice(0,10);if(it.length<4)throw new Error("short");return{t:x.t,items:it}}
+ var qz=((r&&r.quiz)||[]).map(function(q){return{q:cl(q.q,220),opts:(q.opts||[]).slice(0,3).map(function(o){return cl(o,90)}),a:+q.a}}).filter(function(q){return q.q&&q.opts.length===3&&q.opts.every(Boolean)&&q.a>=0&&q.a<=2});
+ if(qz.length<(x.k==="test"?8:2))throw new Error("short");
+ if(x.k==="test")return{t:x.t,quiz:qz};
+ var ex=((r&&r.examples)||[]).map(function(e){return[cl(e[0],120),cl(e[1],160)]}).filter(function(e){return e[0]&&e[1]}).slice(0,5);
+ return{t:x.t,explain:cl(r.explain,700),examples:ex,quiz:qz.slice(0,4)};
+}
+async function openGen(x,cb){
+ if(S.gen[x.id])return cb(S.gen[x.id]);
+ app.innerHTML='<div class="card"><div class="es" style="margin:0">Preparando «'+x.t+'»… puede tardar unos segundos.</div></div>';
+ try{var g=normGen(x,await SM.json(genPrompt(x)));S.gen[x.id]=g;save();cb(g)}
+ catch(e){app.innerHTML='<div class="card"><div class="es" style="margin:0">No se pudo preparar esta parte ('+((e&&(e.status||e.code))||"error")+'). Inténtalo otra vez.</div></div><button class="main" id="bk">Volver</button>';document.getElementById("bk").onclick=function(){go({view:"home"})}}
+}
+function startItem(x){
+ if(x.k==="base")return go({view:"lesson",n:x.n,phase:"learn",i:0,q:0,score:0});
+ if(x.k==="interview")return go({view:"chat",stage:"talk",s:SCEN.length-1,iv:x.id,msgs:[],busy:false,err:"",result:null});
+ openGen(x,function(g){
+  if(x.k==="lesson")go({view:"lesson",L:g,pid:x.id,n:0,phase:"learn",i:0,q:0,score:0});
+  else go({view:"ex",pid:x.id,G:g,qs:g.quiz,qi:0,sc:0,stage:x.k==="grammar"?"intro":"q",kind:x.k==="grammar"?"g":"t"});
+ });
+}
+function ex(){
+ var Q=V.qs,G=V.G,h='';
+ if(V.stage==="intro"){
+  h='<div class="top"><button class="x" id="bk" aria-label="Salir">✕</button><b>'+G.t+'</b></div><div class="card" style="text-align:left"><div class="es" style="margin:0">'+G.explain+'</div></div><div class="path">';
+  G.examples.forEach(function(e,i){h+='<div class="step open" data-i="'+i+'" style="max-width:100%"><div><b>'+e[0]+'</b><small>'+e[1]+'</small></div><button class="x pl" style="margin-left:auto" aria-label="Escuchar">▶</button></div>'});
+  h+='</div><button class="main" id="go" style="margin-top:16px">Practicar</button>';
+  app.innerHTML=h;
+  document.getElementById("bk").onclick=function(){go({view:"home"})};
+  Array.prototype.forEach.call(document.querySelectorAll(".step"),function(e){e.onclick=function(){speak(G.examples[+e.dataset.i][0])}});
+  document.getElementById("go").onclick=function(){V.stage="q";render()};
+  return;
+ }
+ var q=Q[V.qi];
+ h='<div class="top"><button class="x" id="bk" aria-label="Salir">✕</button><div class="prog"><i style="width:'+(V.qi/Q.length*100)+'%"></i></div></div><div class="card"><div class="de" style="font-size:1.3rem">'+q.q+'</div></div>';
+ q.opts.forEach(function(o,k){h+='<button class="opt" data-k="'+k+'">'+o+'</button>'});
+ h+='<div class="msg" id="fb"></div><button class="main" id="nx" style="display:none;margin-top:8px">Siguiente</button>';
+ app.innerHTML=h;
+ document.getElementById("bk").onclick=function(){go({view:"home"})};
+ Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){b.onclick=function(){
+  var ok=+b.dataset.k===q.a;if(ok)V.sc++;
+  Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(x){x.disabled=true;if(+x.dataset.k===q.a)x.classList.add("ok")});
+  if(!ok)b.classList.add("bad");
+  document.getElementById("fb").textContent=ok?"¡Correcto!":"La correcta era: "+q.opts[q.a];
+  var nx=document.getElementById("nx");nx.style.display="block";nx.onclick=function(){V.qi++;if(V.qi<Q.length)render();else exEnd()};
+ }});
+}
+function exEnd(){
+ var n=V.qs.length,need=Math.ceil(n*(V.kind==="t"?.7:.66)),ok=V.sc>=need,t=today();
+ if(ok){S.pd[V.pid]=1;S.last=t;if(S.lastDay!==t){S.streak=(S.lastDay&&new Date(t)-new Date(S.lastDay)<=DAY*1.5)?S.streak+1:1;S.lastDay=t}
+  if(V.kind==="g")V.G.examples.forEach(function(e,i){var id=V.pid+"-"+i;if(!S.cards[id])S.cards[id]={id:id,de:e[0],es:e[1],hint:"",due:Date.now(),ivl:0,ease:2.3,rep:0}})}
+ if((S.sc[V.pid]||0)<V.sc)S.sc[V.pid]=V.sc;
+ save();
+ var pid=V.pid,G=V.G,kind=V.kind,qs=V.qs;
+ app.innerHTML='<div class="label"><div class="lt"><span class="tag">'+(ok?'Geschafft':'Casi')+'</span><h2>'+V.sc+' de '+n+' correctas</h2><p>'+(ok?(kind==="t"?'Nivel superado. Sigue con el siguiente tramo de la ruta.':'Tema completado. Los ejemplos pasaron a tus cards.'):'Necesitas '+need+' para superarlo. Repasa y vuelve a intentarlo.')+'</p></div></div>'+(ok?'':'<button class="main" id="rt" style="margin-bottom:10px">Intentar otra vez</button>')+'<button id="hm" style="width:100%">Volver a la ruta</button>';
+ var rt=document.getElementById("rt");if(rt)rt.onclick=function(){go({view:"ex",pid:pid,G:G,qs:qs,qi:0,sc:0,stage:kind==="g"?"intro":"q",kind:kind})};
+ document.getElementById("hm").onclick=function(){go({view:"home"})};
+}
+function resultHtml(){
+ var r=V.result;
+ return '<div class="card" style="text-align:left"><div class="de">'+r.nota+'/10</div><p><b>Lo que hiciste bien:</b> '+r.bien+'</p><p><b>A mejorar:</b> '+r.mejorar+'</p><p><b>Frases para practicar:</b></p><ul>'+r.practica.map(function(x){return'<li>'+x+'</li>'}).join("")+'</ul><button class="main" id="rb">Volver a la ruta</button></div>';
+}
+async function evalInterview(){
+ var msgs=V.msgs;V.busy=true;V.err="";paint();
+ var tr=msgs.map(function(m){return(m.r==="ai"?"Entrevistador: ":"Candidato: ")+m.de}).join("\n");
+ try{
+  var r=await SM.json('Evalúa esta entrevista de práctica de alemán (candidato principiante) para un puesto de logística en Alemania.\n'+tr+'\nResponde SOLO con JSON: {"nota":entero de 0 a 10,"bien":"qué hizo bien, en español, 1-2 frases","mejorar":"qué mejorar, en español, 1-2 frases","practica":["frase útil en alemán — traducción al español","",""]}',{cache:false});
+  var nota=Math.max(0,Math.min(10,Math.round(+r.nota)));if(isNaN(nota))throw new Error("nota");
+  if(V.msgs!==msgs)return;
+  V.result={nota:nota,bien:cl(r.bien,300),mejorar:cl(r.mejorar,300),practica:(r.practica||[]).slice(0,4).map(function(x){return cl(x,200)}).filter(Boolean)};
+  if(V.iv){S.pd[V.iv]=1;S.sc[V.iv]=Math.max(S.sc[V.iv]||0,nota);S.last=today();save()}
+ }catch(e){V.err="No se pudo calcular la nota. Envía otro mensaje para intentarlo otra vez."}
+ V.busy=false;if(V.msgs===msgs)paint();
+}
 function ring(p){var c=2*Math.PI*34;return '<svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+c*(1-p)+'" transform="rotate(-90 42 42)"/></svg>'}
 function home(){
- var n=nextLesson(),doneToday=S.last===today(),due=dueCards().length,tot=Object.keys(S.cards).length;
- var p=(doneToday?.5:0)+((tot&&!due)?.5:0);
- var h='<div class="hello"><span>Deutsch fürs Lager</span><h1>¡Hola, Juan!</h1></div>';
- h+='<div class="label"><div class="lt"><span class="tag">'+(n<0?'Curso completo':doneToday?'Hoy cumplido':'Lección de hoy')+'</span>';
- if(n<0)h+='<h2>Completaste todas las lecciones</h2><p>Crea más lecciones con IA.</p>';
- else h+='<h2>Lektion '+(n+1)+': '+LESSONS[n].t+'</h2><p>'+(doneToday?'Ya cumpliste hoy. ¿Adelantamos?':'6 frases, mini test y 6 cards nuevas')+'</p><button class="main" id="go">'+(doneToday?'Adelantar':'Empezar')+'</button>';
+ var ni=pnext(),it=ni>=0?PATH[ni]:null,doneToday=S.last===today(),due=dueCards().length,tot=Object.keys(S.cards).length;
+ var p=(doneToday?.5:0)+((tot&&!due)?.5:0),nm=USER&&USER.user_metadata&&USER.user_metadata.name;
+ var h='<div class="hello"><span>Deutsch fürs Lager</span><h1>¡Hola'+(nm?', '+clean(nm):'')+'!</h1></div>';
+ h+='<div class="label"><div class="lt"><span class="tag">'+(!it?'Ruta completa':doneToday?'Hoy cumplido':it.l+' · siguiente paso')+'</span>';
+ if(!it)h+='<h2>Completaste toda la ruta</h2><p>Crea lecciones con IA o repasa tus cards.</p>';
+ else h+='<h2>'+KL[it.k]+': '+it.t+'</h2><p>'+(doneToday?'Ya cumpliste hoy. ¿Adelantamos?':KD[it.k])+'</p><button class="main" id="go">'+(doneToday?'Adelantar':'Empezar')+'</button>';
  h+='</div><div class="rg">'+ring(p)+'<div class="rc"><b>'+S.streak+'</b><small>racha</small></div></div></div>';
- h+='<div class="tiles"><button class="tile" id="ai1"><b>Crear lección con IA</b><small>Elige un tema de trabajo</small></button><button class="tile" id="ai2"><b>Hablar en alemán</b><small>Conversación por rol</small></button></div>';h+='<h3>Tu ruta</h3><div class="path">';
- LESSONS.forEach(function(L,i){if(L.hidden)return;var st=S.done.indexOf(i)>=0?'done':(i===n?'cur':(i>=5?'open':'lock'));h+='<div class="step '+st+'" data-i="'+i+'" style="margin-left:'+[0,28,56,28,0][i%5]+'px"><div class="nd">'+(st==='done'?'✓':(i+1))+'</div><div><b>'+L.t+'</b><small>'+L.items.length+' frases</small></div>'+(i>=5?'<button class="x del" data-d="'+i+'" aria-label="Borrar lección" style="margin-left:auto">✕</button>':'')+'</div>'});
- h+='</div><div class="stats"><div class="stat"><b>'+tot+'</b><small>cards creadas</small></div><div class="stat"><b>'+due+'</b><small>por repasar hoy</small></div></div>';
+ h+='<div class="tiles"><button class="tile" id="ai1"><b>Crear lección con IA</b><small>Elige un tema de trabajo</small></button><button class="tile" id="ai2"><b>Hablar en alemán</b><small>Conversación por rol</small></button></div>';
+ h+='<h3>Tu ruta</h3><div class="path">';var lv='';
+ PATH.forEach(function(x,i){
+  if(x.l!==lv){lv=x.l;h+='<div class="lvh">'+(lv==="A1"?'Nivel A1 · Principiante':'Nivel A2 · Básico')+'</div>'}
+  var st=pdone(x)?'done':(i===ni?'cur':'lock'),sc=S.sc[x.id];
+  h+='<div class="step '+st+'" data-p="'+i+'" style="margin-left:'+[0,28,56,28,0][i%5]+'px"><div class="nd">'+(st==='done'?'✓':(i+1))+'</div><div><b>'+x.t+'</b><small>'+KL[x.k]+((sc!=null&&(x.k==='test'||x.k==='interview'))?' · nota '+sc+'/10':'')+'</small></div></div>';
+ });
+ h+='</div>';
+ var ex=[];LESSONS.forEach(function(L,i){if(i>=5&&!L.hidden)ex.push(i)});
+ if(ex.length){h+='<h3>Mis lecciones con IA</h3><div class="path">';ex.forEach(function(i){h+='<div class="step open" data-x="'+i+'"><div class="nd">+</div><div><b>'+LESSONS[i].t+'</b><small>'+LESSONS[i].items.length+' frases</small></div><button class="x del" data-d="'+i+'" aria-label="Borrar lección" style="margin-left:auto">✕</button></div>'});h+='</div>'}
+ h+='<div class="stats"><div class="stat"><b>'+tot+'</b><small>cards creadas</small></div><div class="stat"><b>'+due+'</b><small>por repasar hoy</small></div></div><div class="row" style="margin-top:22px"><button id="ex">Exportar</button><button id="im">Importar</button><button id="lo">Salir</button></div>';
  app.innerHTML=h;
- function start(i){go({view:'lesson',n:i,phase:'learn',i:0,q:0,score:0})}
- Array.prototype.forEach.call(document.querySelectorAll('.del'),function(b){b.onclick=function(e){e.stopPropagation();var i=+b.dataset.d;if(!confirm('¿Borrar esta lección?'))return;LESSONS[i].hidden=true;save();render()}});document.getElementById('ai1').onclick=function(){go({view:'gen'})};document.getElementById('ai2').onclick=function(){go({view:'chat',stage:'pick'})};var g=document.getElementById('go');if(g)g.onclick=function(){start(n)};
- Array.prototype.forEach.call(document.querySelectorAll('.step'),function(e){if(!e.classList.contains('lock'))e.onclick=function(){start(+e.dataset.i)}});
+ Array.prototype.forEach.call(document.querySelectorAll('.step[data-p]'),function(e){if(!e.classList.contains('lock'))e.onclick=function(){startItem(PATH[+e.dataset.p])}});
+ Array.prototype.forEach.call(document.querySelectorAll('.step[data-x]'),function(e){e.onclick=function(){go({view:'lesson',n:+e.dataset.x,phase:'learn',i:0,q:0,score:0})}});
+ Array.prototype.forEach.call(document.querySelectorAll('.del'),function(b){b.onclick=function(e){e.stopPropagation();var i=+b.dataset.d;if(!confirm('¿Borrar esta lección?'))return;LESSONS[i].hidden=true;save();render()}});
+ document.getElementById('ex').onclick=doExport;document.getElementById('im').onclick=doImport;document.getElementById('lo').onclick=function(){if(SB)SB.auth.signOut()};
+ document.getElementById('ai1').onclick=function(){go({view:'gen'})};document.getElementById('ai2').onclick=function(){go({view:'chat',stage:'pick'})};
+ var g=document.getElementById('go');if(g)g.onclick=function(){startItem(it)};
 }
 
 function lesson(){
- var L=LESSONS[V.n],N=L.items.length,h='';
+ var L=V.L||LESSONS[V.n],N=L.items.length,h='';
  if(V.phase==="learn"){
   var it=L.items[V.i];
   h+='<div class="prog"><i style="width:'+(V.i/(N*2)*100)+'%"></i></div>';
@@ -305,9 +474,9 @@ function lesson(){
  }
 }
 function finish(){
- var L=LESSONS[V.n];
- L.items.forEach(function(it,i){var id=V.n+"-"+i;if(!S.cards[id])S.cards[id]={id:id,de:it[0],es:it[1],hint:it[2],due:Date.now(),ivl:0,ease:2.3,rep:0}});
- if(S.done.indexOf(V.n)<0)S.done.push(V.n);
+ var L=V.L||LESSONS[V.n],cid=V.pid||V.n;
+ L.items.forEach(function(it,i){var id=cid+"-"+i;if(!S.cards[id])S.cards[id]={id:id,de:it[0],es:it[1],hint:it[2],due:Date.now(),ivl:0,ease:2.3,rep:0}});
+ if(V.pid){S.pd[V.pid]=1}else if(S.done.indexOf(V.n)<0)S.done.push(V.n);
  var t=today();
  if(S.lastDay!==t){S.streak=(S.lastDay&&new Date(t)-new Date(S.lastDay)<=DAY*1.5)?S.streak+1:1;S.lastDay=t}
  S.last=t;save();
@@ -347,7 +516,7 @@ function review(){
   }});
  }
 }
-render();
+boot();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(function(){});
 </script>
 </body>

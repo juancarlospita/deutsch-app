@@ -72,13 +72,31 @@ function pickProvider() {
   return null;
 }
 
+async function authorize(req) {
+  const { SUPABASE_URL: url, SUPABASE_ANON_KEY: anon, SUPABASE_SERVICE_ROLE_KEY: svc } = process.env;
+  if (!url || !anon || !svc) return { status: 500, error: "config" };
+  const token = (req.headers.authorization || "").replace(/^Bearer /, "");
+  if (!token) return { status: 401, error: "unauthorized" };
+  try {
+    const u = await fetch(`${url}/auth/v1/user`, { headers: { apikey: anon, authorization: `Bearer ${token}` } });
+    if (!u.ok) return { status: 401, error: "unauthorized" };
+    const user = await u.json();
+    const day = new Date().toISOString().slice(0, 10);
+    const h = { apikey: svc, "content-type": "application/json" }; // la secret key va solo en apikey
+    const q = await fetch(`${url}/rest/v1/ai_usage?user_id=eq.${user.id}&day=eq.${day}&select=n`, { headers: h });
+    const rows = q.ok ? await q.json() : [];
+    const n = (rows[0] && rows[0].n) || 0;
+    if (n >= (Number(process.env.DAILY_LIMIT) || 80)) return { status: 429, error: "daily_limit" };
+    await fetch(`${url}/rest/v1/ai_usage?on_conflict=user_id,day`, { method: "POST", headers: { ...h, Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ user_id: user.id, day, n: n + 1 }) });
+    return {};
+  } catch (e) { return { status: 502, error: "network" }; }
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
 
-  const expected = process.env.APP_CODE;
-  if (!expected || req.headers["x-access-code"] !== expected) {
-    return res.status(401).json({ error: "unauthorized" });
-  }
+  const gate = await authorize(req);
+  if (gate.status) return res.status(gate.status).json({ error: gate.error });
 
   const prompt = req.body && req.body.prompt;
   if (typeof prompt !== "string" || !prompt || prompt.length > 8000) {
